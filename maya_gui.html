@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Maya — Ask Me Anything</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700;800&family=Lora:ital,wght@0,400;0,600;1,400&display=swap');
+
+  :root {
+    --warm-cream:  #fdf8f0;
+    --warm-white:  #fffcf7;
+    --soft-gold:   #d4952a;
+    --deep-gold:   #a06b10;
+    --warm-brown:  #5c3d1e;
+    --soft-rose:   #e8a0a0;
+    --sage:        #7a9e7e;
+    --sky:         #7ab3d4;
+    --lavender:    #a89cc8;
+    --text-dark:   #3a2a1a;
+    --text-mid:    #6b4f2e;
+    --text-soft:   #9a7a5a;
+    --shadow:      rgba(90,60,20,0.12);
+    --bubble-user: #fff3e0;
+    --bubble-maya: #ffffff;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--warm-cream);
+    font-family: 'Nunito', sans-serif;
+    color: var(--text-dark);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background-image:
+      radial-gradient(ellipse at 20% 20%, rgba(212,149,42,0.06) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 80%, rgba(122,159,126,0.06) 0%, transparent 60%);
+  }
+
+  /* ── HEADER ── */
+  .header {
+    width: 100%;
+    max-width: 700px;
+    padding: 28px 24px 0;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .maya-avatar {
+    width: 56px; height: 56px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #f9c74f, #f4845f);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px;
+    box-shadow: 0 4px 16px rgba(244,132,95,0.3);
+    flex-shrink: 0;
+    animation: float 3s ease-in-out infinite;
+    cursor: default;
+  }
+  @keyframes float {
+    0%,100% { transform: translateY(0); }
+    50%      { transform: translateY(-4px); }
+  }
+
+  .header-text h1 {
+    font-family: 'Lora', serif;
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--warm-brown);
+    letter-spacing: 0.01em;
+  }
+  .header-text p {
+    font-size: 12px;
+    color: var(--text-soft);
+    margin-top: 2px;
+    font-style: italic;
+  }
+
+  .status-pill {
+    margin-left: auto;
+    background: #e8f5e9;
+    color: var(--sage);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 20px;
+    letter-spacing: 0.05em;
+  }
+
+  /* ── SUGGESTION CHIPS ── */
+  .chips-container {
+    width: 100%;
+    max-width: 700px;
+    padding: 20px 24px 8px;
+  }
+  .chips-label {
+    font-size: 11px;
+    color: var(--text-soft);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 10px;
+    font-weight: 700;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .chip {
+    background: var(--warm-white);
+    border: 1.5px solid rgba(212,149,42,0.25);
+    color: var(--text-mid);
+    padding: 7px 14px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 2px 6px var(--shadow);
+    user-select: none;
+  }
+  .chip:hover {
+    background: #fff8ec;
+    border-color: var(--soft-gold);
+    color: var(--deep-gold);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px var(--shadow);
+  }
+  .chip .chip-icon { margin-right: 5px; }
+
+  /* ── DOMAIN BROWSER ── */
+  .domain-bar {
+    width: 100%;
+    max-width: 700px;
+    padding: 8px 24px;
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .domain-bar::-webkit-scrollbar { display: none; }
+
+  .domain-btn {
+    background: var(--warm-white);
+    border: 1.5px solid transparent;
+    border-radius: 12px;
+    padding: 6px 12px;
+    font-size: 11px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s;
+    color: var(--text-soft);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .domain-btn:hover, .domain-btn.active {
+    border-color: var(--soft-gold);
+    color: var(--deep-gold);
+    background: #fff8ec;
+  }
+  .domain-r {
+    font-size: 9px;
+    opacity: 0.6;
+    font-weight: 400;
+  }
+
+  /* ── CHAT ── */
+  .chat {
+    width: 100%;
+    max-width: 700px;
+    flex: 1;
+    padding: 12px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    overflow-y: auto;
+    min-height: 0;
+  }
+
+  .bubble-wrap {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    animation: fadeUp 0.3s ease;
+  }
+  @keyframes fadeUp {
+    from { opacity:0; transform:translateY(8px); }
+    to   { opacity:1; transform:translateY(0); }
+  }
+
+  .bubble-wrap.user { flex-direction: row-reverse; }
+
+  .bubble-avatar {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .bubble-avatar.maya-av {
+    background: linear-gradient(135deg, #f9c74f, #f4845f);
+    box-shadow: 0 2px 8px rgba(244,132,95,0.25);
+  }
+  .bubble-avatar.user-av {
+    background: linear-gradient(135deg, #7ab3d4, #a89cc8);
+    box-shadow: 0 2px 8px rgba(122,179,212,0.25);
+  }
+
+  .bubble {
+    max-width: 78%;
+    padding: 12px 16px;
+    border-radius: 18px;
+    line-height: 1.65;
+    font-size: 14px;
+    box-shadow: 0 2px 10px var(--shadow);
+  }
+  .bubble.maya-bubble {
+    background: var(--bubble-maya);
+    border-radius: 4px 18px 18px 18px;
+    color: var(--text-dark);
+  }
+  .bubble.user-bubble {
+    background: var(--bubble-user);
+    border-radius: 18px 4px 18px 18px;
+    color: var(--warm-brown);
+    font-weight: 600;
+  }
+
+  .coord-tag {
+    display: inline-block;
+    background: #fff8ec;
+    border: 1px solid rgba(212,149,42,0.3);
+    color: var(--soft-gold);
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 10px;
+    margin-top: 8px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+  }
+
+  .result-card {
+    background: #fafafa;
+    border: 1px solid #f0e8d8;
+    border-radius: 10px;
+    padding: 8px 12px;
+    margin-top: 6px;
+    font-size: 12px;
+    color: var(--text-mid);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .result-card:hover {
+    border-color: var(--soft-gold);
+    background: #fff8ec;
+  }
+  .result-name { font-weight: 700; color: var(--text-dark); font-size: 13px; }
+  .result-meta { color: var(--text-soft); margin-top: 2px; font-size: 11px; }
+
+  .typing-dots {
+    display: flex; gap: 4px; align-items: center; padding: 4px 0;
+  }
+  .typing-dots span {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--soft-gold); opacity: 0.4;
+    animation: typingBounce 1.2s ease-in-out infinite;
+  }
+  .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+  .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes typingBounce {
+    0%,60%,100% { transform:translateY(0); opacity:0.4; }
+    30%          { transform:translateY(-6px); opacity:1; }
+  }
+
+  /* ── INPUT AREA ── */
+  .input-area {
+    width: 100%;
+    max-width: 700px;
+    padding: 12px 24px 24px;
+    flex-shrink: 0;
+  }
+
+  .input-box {
+    background: var(--warm-white);
+    border: 2px solid rgba(212,149,42,0.2);
+    border-radius: 24px;
+    padding: 12px 16px 12px 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 4px 20px var(--shadow);
+    transition: border-color 0.2s;
+  }
+  .input-box:focus-within {
+    border-color: rgba(212,149,42,0.5);
+    box-shadow: 0 4px 24px rgba(212,149,42,0.12);
+  }
+
+  #msgInput {
+    flex: 1;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-family: 'Nunito', sans-serif;
+    font-size: 15px;
+    color: var(--text-dark);
+  }
+  #msgInput::placeholder { color: var(--text-soft); }
+
+  .send-btn {
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #f9c74f, #f4845f);
+    border: none;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    box-shadow: 0 3px 10px rgba(244,132,95,0.35);
+    transition: transform 0.15s, box-shadow 0.15s;
+    flex-shrink: 0;
+  }
+  .send-btn:hover {
+    transform: scale(1.08);
+    box-shadow: 0 5px 16px rgba(244,132,95,0.45);
+  }
+  .send-btn:active { transform: scale(0.95); }
+
+  .input-hint {
+    text-align: center;
+    font-size: 10px;
+    color: var(--text-soft);
+    margin-top: 8px;
+    font-style: italic;
+  }
+
+  /* ── SCROLLBAR ── */
+  .chat::-webkit-scrollbar { width: 4px; }
+  .chat::-webkit-scrollbar-track { background: transparent; }
+  .chat::-webkit-scrollbar-thumb { background: rgba(212,149,42,0.2); border-radius: 2px; }
+
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="maya-avatar" title="Maya — daughter of Srishti">😊</div>
+  <div class="header-text">
+    <h1>Maya</h1>
+    <p>daughter of Srishti · powered by spherical intelligence</p>
+  </div>
+  <div class="status-pill">● READY</div>
+</div>
+
+<!-- DOMAIN BROWSER -->
+<div style="width:100%;max-width:700px;display:flex;align-items:center;gap:4px;padding:0 8px;">
+  <button onclick="document.getElementById('domainBar').scrollBy({left:-200,behavior:'smooth'})"
+    style="flex-shrink:0;width:28px;height:28px;border-radius:50%;border:1.5px solid #d4952a;background:#fff8ec;color:#a06b10;font-size:14px;cursor:pointer;font-weight:700;">◀</button>
+  <div class="domain-bar" id="domainBar" style="flex:1;"></div>
+  <button onclick="document.getElementById('domainBar').scrollBy({left:200,behavior:'smooth'})"
+    style="flex-shrink:0;width:28px;height:28px;border-radius:50%;border:1.5px solid #d4952a;background:#fff8ec;color:#a06b10;font-size:14px;cursor:pointer;font-weight:700;">▶</button>
+</div>
+
+<!-- QUICK SUGGESTIONS -->
+<div class="chips-container">
+  <div class="chips-label">✨ try asking</div>
+  <div class="chips" id="chips"></div>
+</div>
+
+<!-- CHAT -->
+<div class="chat" id="chat"></div>
+
+<!-- INPUT -->
+<div class="input-area">
+  <div class="input-box">
+    <span style="font-size:18px">🔍</span>
+    <input id="msgInput" type="text"
+           placeholder="Ask Maya anything... what are you looking for?"
+           autocomplete="off">
+    <button class="send-btn" onclick="send()" title="Send">➤</button>
+  </div>
+  <div class="input-hint">
+    Maya searches your Srishti DB using spherical geometry · φ = 1.6180339887
+  </div>
+</div>
+
+<script>
+// ── GOLDEN RATIO ─────────────────────────────────────────────
+const PHI = (1 + Math.sqrt(5)) / 2;
+const goldenR = n => n === 0 ? 0 : Math.pow(PHI, n);
+
+// ── DOMAINS ───────────────────────────────────────────────────
+const DOMAINS = [
+  { n:1,  icon:'📚', label:'Language',     db:'language_literature' },
+  { n:2,  icon:'🔢', label:'Mathematics',  db:'mathematics' },
+  { n:3,  icon:'⚛️', label:'Physics',      db:'physics' },
+  { n:4,  icon:'⚗️', label:'Chemistry',    db:'chemistry' },
+  { n:5,  icon:'🧬', label:'Biology',      db:'biology' },
+  { n:6,  icon:'🏥', label:'Medicine',     db:'medicine_health' },
+  { n:7,  icon:'💻', label:'Programming',  db:'programming_cs' },
+  { n:8,  icon:'🔌', label:'Electronics',  db:'electronics_hardware' },
+  { n:9,  icon:'🕉️', label:'Philosophy',   db:'philosophy_religion' },
+  { n:10, icon:'🎵', label:'Arts & Music', db:'arts_music' },
+  { n:11, icon:'📖', label:'Fiction',      db:'fiction_literature' },
+  { n:12, icon:'🗺️', label:'History',      db:'history_geography' },
+  { n:13, icon:'⚙️', label:'Engineering',  db:'engineering' },
+  { n:14, icon:'🎬', label:'Video',        db:'multimedia_video' },
+  { n:15, icon:'🎧', label:'Audio',        db:'audio_podcast' },
+  { n:16, icon:'🤖', label:'AI & ML',      db:'ai_ml' },
+  { n:17, icon:'🪐', label:'Astrology',    db:'astrology_jyotish' },
+  { n:18, icon:'🔮', label:'Claude',       db:'claude_sessions' },
+  { n:16, icon:'🧠', label:'Psychology',   db:'psychology' },
+  { n:9,  icon:'🌺', label:'Tamil',        db:'tamil' },
+];
+
+const SUGGESTIONS = [
+  { icon:'🏥', text:'show me medical files',      query:'r medicine_health' },
+  { icon:'📖', text:'what fiction do I have?',    query:'r fiction_literature' },
+  { icon:'⚛️', text:'physics documents',          query:'r physics' },
+  { icon:'💻', text:'my code and scripts',        query:'r programming_cs' },
+  { icon:'🎵', text:'music collection',           query:'r arts_music' },
+  { icon:'📄', text:'all PDFs',                   query:'p pdf' },
+  { icon:'🎬', text:'videos over 1GB',            query:'s 1000 p video' },
+  { icon:'🔌', text:'electronics datasheets',     query:'r electronics_hardware' },
+  { icon:'🕉️', text:'philosophy & spirituality',  query:'r philosophy_religion' },
+  { icon:'📚', text:'textbooks',                  query:'t textbook' },
+  { icon:'🌺', text:'Tamil files / தமிழ்',         query:'q tamil' },
+  { icon:'🪐', text:'astrology & jyotish',         query:'r astrology_jyotish' },
+  { icon:'🔮', text:'Claude sessions',             query:'r claude_sessions' },
+];
+
+// ── SRISHTI DB INTERFACE ──────────────────────────────────────
+// This talks to a local Python server that wraps aria_setup.py
+// For demo mode, we simulate responses
+let API_MODE = 'live'; // 'live' when server running, 'demo' for standalone
+
+async function queryDB(queryStr) {
+  // Parse query string into parameters
+  const params = parseQuery(queryStr);
+
+  try {
+    const resp = await fetch('http://127.0.0.1:7510/query', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(params)
+    });
+    if (!resp.ok) throw new Error('bad response');
+    return await resp.json();
+  } catch(e) {
+    return { results: [], count: 0, message: 'Cannot reach Maya server. Is maya_server_new.py running?' };
+  }
+}
+
+function parseQuery(raw) {
+  const tokens = raw.toLowerCase().split(/\s+/);
+  const params = { text: null, r_label: null, theta: null, phi: null, min_size: null };
+  let i = 0, textParts = [];
+
+  while (i < tokens.length) {
+    if (tokens[i] === 'r' && i+1 < tokens.length) {
+      params.r_label = tokens[i+1]; i += 2;
+    } else if (tokens[i] === 't' && i+1 < tokens.length) {
+      params.theta = tokens[i+1]; i += 2;
+    } else if (tokens[i] === 'p' && i+1 < tokens.length) {
+      params.phi = tokens[i+1]; i += 2;
+    } else if (tokens[i] === 's' && i+1 < tokens.length) {
+      params.min_size = parseFloat(tokens[i+1]) * 1e6; i += 2;
+    } else {
+      textParts.push(tokens[i]); i++;
+    }
+  }
+  if (textParts.length) params.text = textParts.join(' ');
+  return params;
+}
+
+function simulateQuery(params) {
+  // Simulated responses for demo
+  const demos = {
+    'medicine_health': [
+      { name: 'MDC9383_Mrs.GAYATHIRI_119630.pdf', r: 17.9443, r_label:'medicine_health', theta:'clinical', phi:'pdf', size:248772 },
+      { name: 'chandraekhar scan.pdf', r: 17.9443, r_label:'medicine_health', theta:'clinical', phi:'pdf', size:1260414 },
+      { name: 'patient_case_2023.pdf', r: 17.9443, r_label:'medicine_health', theta:'clinical', phi:'pdf', size:890000 },
+    ],
+    'fiction_literature': [
+      { name: "Dragon's Arcane Fury01.mp3", r: 199.005, r_label:'fiction_literature', theta:'general', phi:'audio', size:4482356834 },
+      { name: 'Fablehaven Series (Books 1-3).mp4', r: 199.005, r_label:'fiction_literature', theta:'general', phi:'video', size:3018100133 },
+      { name: 'The Complete Five Kingdoms Series.mp4', r: 199.005, r_label:'fiction_literature', theta:'general', phi:'video', size:5262290165 },
+    ],
+    'physics': [
+      { name: 'quantum_mechanics.pdf', r: 4.2361, r_label:'physics', theta:'textbook', phi:'pdf', size:5200000 },
+      { name: 'relativity_notes.txt', r: 4.2361, r_label:'physics', theta:'research', phi:'text', size:120000 },
+    ],
+    'electronics_hardware': [
+      { name: '1N4148.PDF', r: 46.9787, r_label:'electronics_hardware', theta:'reference', phi:'pdf', size:54965 },
+      { name: '1N4148 (1).PDF', r: 46.9787, r_label:'electronics_hardware', theta:'reference', phi:'pdf', size:66642 },
+    ],
+    'arts_music': [
+      { name: 'yoga mudra #mudra #yoga.mp4', r: 122.9919, r_label:'arts_music', theta:'practical', phi:'video', size:1528184678 },
+      { name: 'carnatic_ragas.mp3', r: 122.9919, r_label:'arts_music', theta:'general', phi:'audio', size:45000000 },
+    ],
+  };
+
+  if (params.r_label && demos[params.r_label]) {
+    return { results: demos[params.r_label], count: demos[params.r_label].length };
+  }
+  if (params.phi === 'pdf') {
+    return { results: [
+      { name: '138 Sanjay Kumar Jain (2).pdf', r:1.618, r_label:'language_literature', theta:'general', phi:'pdf', size:62208 },
+      { name: 'LaguPanchangam2025-2026.pdf', r:1.618, r_label:'language_literature', theta:'general', phi:'pdf', size:4207311 },
+      { name: 'sbi group insurance.pdf', r:1.618, r_label:'language_literature', theta:'general', phi:'pdf', size:270479 },
+    ], count: 359 };
+  }
+  return { results: [], count: 0, message: 'Connect Maya to your Srishti DB server to search live files.' };
+}
+
+// ── CHAT UI ───────────────────────────────────────────────────
+function formatSize(bytes) {
+  if (bytes > 1e9) return (bytes/1e9).toFixed(1) + ' GB';
+  if (bytes > 1e6) return (bytes/1e6).toFixed(1) + ' MB';
+  if (bytes > 1e3) return (bytes/1e3).toFixed(0) + ' KB';
+  return bytes + ' B';
+}
+
+function addBubble(content, who) {
+  const chat = document.getElementById('chat');
+  const wrap = document.createElement('div');
+  wrap.className = `bubble-wrap ${who}`;
+
+  const av = document.createElement('div');
+  av.className = `bubble-avatar ${who === 'maya' ? 'maya-av' : 'user-av'}`;
+  av.textContent = who === 'maya' ? '😊' : '😀';
+
+  const bubble = document.createElement('div');
+  bubble.className = `bubble ${who === 'maya' ? 'maya-bubble' : 'user-bubble'}`;
+
+  if (typeof content === 'string') {
+    bubble.innerHTML = content;
+  } else {
+    bubble.appendChild(content);
+  }
+
+  wrap.appendChild(av);
+  wrap.appendChild(bubble);
+  chat.appendChild(wrap);
+  chat.scrollTop = chat.scrollHeight;
+  return bubble;
+}
+
+function addTyping() {
+  const chat = document.getElementById('chat');
+  const wrap = document.createElement('div');
+  wrap.className = 'bubble-wrap maya';
+  wrap.id = 'typing';
+
+  const av = document.createElement('div');
+  av.className = 'bubble-avatar maya-av';
+  av.textContent = '😊';
+
+  const bubble = document.createElement('div');
+  bubble.className = 'bubble maya-bubble';
+  bubble.innerHTML = '<div class="typing-dots"><span></span><span></span><span></span></div>';
+
+  wrap.appendChild(av);
+  wrap.appendChild(bubble);
+  chat.appendChild(wrap);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function removeTyping() {
+  const t = document.getElementById('typing');
+  if (t) t.remove();
+}
+
+function buildResultsHTML(data, queryParams) {
+  const frag = document.createDocumentFragment();
+
+  if (data.results.length === 0) {
+    const p = document.createElement('p');
+    p.textContent = data.message || "I couldn't find anything matching that. Try a different search?";
+    frag.appendChild(p);
+    return frag;
+  }
+
+  // Summary
+  const domain = queryParams.r_label || queryParams.phi || queryParams.theta || 'your collection';
+  const p = document.createElement('p');
+  p.innerHTML = `I found <strong>${data.count}</strong> files in <em>${domain}</em>. Here are the top results:`;
+  frag.appendChild(p);
+
+  // Prev/Next pagination — 6 per page, clear on turn
+  const PAGE_SIZE = 6;
+  let currentPage = 0;
+  const totalPages = Math.ceil(data.results.length / PAGE_SIZE);
+
+  const cardBox = document.createElement('div');
+  cardBox.id = 'cardBox';
+  frag.appendChild(cardBox);
+
+  const navBox = document.createElement('div');
+  navBox.id = 'navBox';
+  navBox.style.cssText = 'display:flex;gap:8px;margin-top:8px;justify-content:center;';
+  frag.appendChild(navBox);
+
+  function makeCard(r) {
+    const card = document.createElement('div');
+    card.className = 'result-card';
+    const safePath = (r.path || '').replace(/'/g, "\\'");
+    card.innerHTML = `
+      <div class="result-name">${r.name}</div>
+      <div class="result-meta">r = ${r.r.toFixed(4)} · ${r.r_label} · ${r.theta} · ${r.phi} · ${formatSize(r.size)}</div>
+      <div class="result-path" style="font-size:10px;color:#9a7a5a;margin-top:3px;word-break:break-all;">${r.path || ''}</div>
+      <button onclick="openFile('${safePath}')" style="margin-top:6px;padding:3px 10px;font-size:11px;background:#fff8ec;border:1px solid #d4952a;border-radius:8px;cursor:pointer;color:#a06b10;font-weight:700;">📂 Open</button>
+    `;
+    return card;
+  }
+
+  function btnStyle(disabled) {
+    return `padding:6px 18px;font-size:12px;background:#fff8ec;border:1.5px solid #d4952a;border-radius:12px;cursor:${disabled?'default':'pointer'};color:${disabled?'#ccc':'#a06b10'};font-weight:700;`;
+  }
+
+  function showPage(pg) {
+    currentPage = pg;
+    cardBox.innerHTML = '';
+    navBox.innerHTML = '';
+    const slice = data.results.slice(pg * PAGE_SIZE, (pg+1) * PAGE_SIZE);
+    slice.forEach(r => cardBox.appendChild(makeCard(r)));
+
+    if (totalPages > 1) {
+      if (pg > 0) {
+        const prev = document.createElement('button');
+        prev.textContent = '◀ Prev';
+        prev.style.cssText = btnStyle(false);
+        prev.onclick = () => showPage(pg - 1);
+        navBox.appendChild(prev);
+      }
+      const pageInfo = document.createElement('span');
+      pageInfo.style.cssText = 'font-size:11px;color:#9a7a5a;align-self:center;font-family:monospace;';
+      pageInfo.textContent = `${pg+1} / ${totalPages}`;
+      navBox.appendChild(pageInfo);
+      if (pg < totalPages - 1) {
+        const next = document.createElement('button');
+        next.textContent = 'Next ▶';
+        next.style.cssText = btnStyle(false);
+        next.onclick = () => showPage(pg + 1);
+        navBox.appendChild(next);
+      }
+    }
+  }
+
+  showPage(0);
+
+  // Coord tag
+  const tag = document.createElement('div');
+  tag.className = 'coord-tag';
+  tag.textContent = `φ = 1.6180339887 · spherical geometry`;
+  frag.appendChild(tag);
+
+  return frag;
+}
+
+// ── SEND MESSAGE ─────────────────────────────────────────────
+async function send(prefill) {
+  const input = document.getElementById('msgInput');
+  const text  = prefill || input.value.trim();
+  if (!text) return;
+  input.value = '';
+ // Clear previous Maya result bubbles (keep welcome message)
+  const chat = document.getElementById('chat');
+  const mayaBubbles = chat.querySelectorAll('.bubble-wrap.maya');
+  if (mayaBubbles.length > 1) {
+    for (let i = 1; i < mayaBubbles.length; i++) {
+      mayaBubbles[i].remove();
+    }
+  }
+  // User bubble
+  addBubble(text, 'user');
+
+  // Typing indicator
+  addTyping();
+
+  // Small delay for warmth
+  await new Promise(r => setTimeout(r, 600 + Math.random()*400));
+
+  // Natural language → query
+  const query = naturalToQuery(text);
+  const data  = await queryDB(query);
+
+  removeTyping();
+
+  // Maya response
+  const bubble = addBubble('', 'maya');
+  const content = buildResultsHTML(data, parseQuery(query));
+  bubble.appendChild(content);
+
+  document.getElementById('chat').scrollTop = 99999;
+}
+
+function naturalToQuery(text) {
+  const lower = text.toLowerCase();
+  // Natural language mapping
+  if (lower.includes('medic') || lower.includes('doctor') || lower.includes('patient') || lower.includes('clinic') || lower.includes('health')) return 'r medicine_health';
+  if (lower.includes('fiction') || lower.includes('fantasy') || lower.includes('novel') || lower.includes('story') || lower.includes('audiobook')) return 'r fiction_literature';
+  if (lower.includes('music') || lower.includes('song') || lower.includes('audio') || lower.includes('raga') || lower.includes('carnatic')) return 'r arts_music';
+  if (lower.includes('physic')) return 'r physics';
+  if (lower.includes('chemi') || lower.includes('biochem')) return 'r chemistry';
+  if (lower.includes('bio') || lower.includes('genetic') || lower.includes('neuro')) return 'r biology';
+  if (lower.includes('code') || lower.includes('program') || lower.includes('python') || lower.includes('linux')) return 'r programming_cs';
+  if (lower.includes('electron') || lower.includes('circuit') || lower.includes('transistor') || lower.includes('diode')) return 'r electronics_hardware';
+  if (lower.includes('philosophy') || lower.includes('vedanta') || lower.includes('spirit') || lower.includes('yoga')) return 'r philosophy_religion';
+  if (lower.includes('psycholog') || lower.includes('psychiatr') || lower.includes('cognitive') || lower.includes('freud') || lower.includes('jung')) return 'r psychology';
+  if (lower.includes('history') || lower.includes('ancient') || lower.includes('geo')) return 'r history_geography';
+  if (lower.includes('tamil') || lower.includes('தமிழ்') || lower.includes('tamizh')) return 'q tamil';
+  if (lower.includes('video') || lower.includes('film') || lower.includes('movie')) return 'p video';
+  if (lower.includes('pdf')) return 'p pdf';
+  if (lower.includes('ebook') || lower.includes('epub')) return 'p ebook';
+  if (lower.includes('math') || lower.includes('calcul') || lower.includes('algebra')) return 'r mathematics';
+  if (lower.includes('textbook')) return 't textbook';
+  if (lower.includes('research') || lower.includes('paper') || lower.includes('journal')) return 't research';
+  if (lower.includes('big') || lower.includes('large') || lower.includes('huge')) return 's 1000 p video';
+  if (lower.includes('astrol') || lower.includes('jyotish') || lower.includes('kundali') || lower.includes('horoscope') || lower.includes('nakshatra') || lower.includes('rashi')) return 'r astrology_jyotish';
+  if (lower.includes('claude') || lower.includes('session') || lower.includes('conversation') || lower.includes('silicon') || lower.includes('srishti history')) return 'r claude_sessions';
+  if (lower.includes('ai') || lower.includes('machine learning') || lower.includes('neural') || lower.includes('llm')) return 'r ai_ml';
+  // Default: pass through
+  return text;
+}
+
+// ── BUILD UI ──────────────────────────────────────────────────
+function buildDomains() {
+  const bar = document.getElementById('domainBar');
+  DOMAINS.forEach(d => {
+    const btn = document.createElement('button');
+    btn.className = 'domain-btn';
+    btn.innerHTML = `${d.icon} ${d.label} <span class="domain-r">${goldenR(d.n).toFixed(2)}</span>`;
+    btn.onclick = () => {
+      document.querySelectorAll('.domain-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      send(`show me ${d.label.toLowerCase()} files`);
+    };
+    bar.appendChild(btn);
+  });
+}
+
+function buildChips() {
+  const chips = document.getElementById('chips');
+  SUGGESTIONS.forEach(s => {
+    const chip = document.createElement('button');
+    chip.className = 'chip';
+    chip.innerHTML = `<span class="chip-icon">${s.icon}</span>${s.text}`;
+    chip.onclick = () => {
+      document.getElementById('msgInput').value = s.text;
+      send(s.text);
+    };
+    chips.appendChild(chip);
+  });
+}
+
+function openFile(path) {
+  fetch('http://127.0.0.1:7510/open', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ path: path })
+  }).catch(() => {
+    prompt('Copy this path and open manually:', path);
+  });
+}
+
+function boot() {
+  setTimeout(() => {
+    addBubble(`Hello! 😊 I'm <strong>Maya</strong>, daughter of Srishti DB.<br><br>
+I can help you find anything in your knowledge collection using spherical geometry. Just tell me what you're looking for in plain words — no commands needed!<br><br>
+Try clicking one of the suggestions below, or just ask me naturally.`, 'maya');
+  }, 400);
+}
+
+// ── KEYBOARD ──────────────────────────────────────────────────
+document.getElementById('msgInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') send();
+});
+
+// ── INIT ─────────────────────────────────────────────────────
+buildDomains();
+buildChips();
+boot();
+</script>
+</body>
+</html>

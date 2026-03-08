@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Maya — Daughter of Srishti</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: Verdana, Arial, Helvetica, sans-serif;
+  font-size: 13px; color: #333333;
+  background-color: #FFFFCC;
+  height: 100vh; display: flex; flex-direction: column; overflow: hidden;
+}
+.header {
+  background-color: #FFFFAA;
+  border-bottom: 2px solid #003366;
+  padding: 8px 16px;
+  display: flex; align-items: center; justify-content: space-between;
+  flex-shrink: 0;
+}
+.header-left h1 {
+  font-size: 18px; font-weight: bold; font-style: italic; color: #003366;
+}
+.header-left p {
+  font-size: 10px; color: #666666; margin-top: 1px;
+}
+.header-right { display: flex; gap: 8px; align-items: center; }
+button {
+  font-family: Verdana, Arial, sans-serif; font-size: 11px;
+  padding: 4px 12px; cursor: pointer; border-radius: 3px;
+  border: 1px solid #003366; background: #FFFFCC; color: #003366;
+}
+button:hover { background: #003366; color: #ffffff; }
+button.red { border-color: #990000; color: #990000; }
+button.red:hover { background: #990000; color: #ffffff; }
+.domain-bar {
+  background: #FFFFF0; border-bottom: 1px solid #cccc88;
+  padding: 4px 16px; font-size: 10px; color: #003366;
+  font-weight: bold; min-height: 22px; flex-shrink: 0;
+}
+.chat {
+  flex: 1; overflow-y: auto; padding: 12px 16px;
+  display: flex; flex-direction: column; gap: 10px; min-height: 0;
+}
+.chat::-webkit-scrollbar { width: 5px; }
+.chat::-webkit-scrollbar-thumb { background: #003366; border-radius: 3px; }
+.message { display: flex; gap: 8px; }
+.message.user { flex-direction: row-reverse; }
+.avatar {
+  width: 28px; height: 28px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: bold; flex-shrink: 0; margin-top: 2px;
+}
+.avatar.maya { background: #003366; color: #ffffff; }
+.avatar.user { background: #990000; color: #ffffff; }
+.avatar.roam { background: #4422aa; color: #ffffff; }
+.msg-body { max-width: 80%; }
+.msg-who {
+  font-size: 9px; font-weight: bold; color: #666666;
+  margin-bottom: 2px; text-transform: uppercase; letter-spacing: .04em;
+}
+.message.user .msg-who { text-align: right; }
+.bubble {
+  padding: 8px 12px; line-height: 1.6;
+  border: 1px solid #cccc88;
+  white-space: pre-wrap; word-break: break-word; font-size: 13px;
+}
+.message.maya .bubble {
+  background: #ffffff; border-left: 3px solid #003366;
+  border-radius: 0 6px 6px 6px;
+}
+.message.user .bubble {
+  background: #FFFFEE; border-right: 3px solid #990000;
+  border-radius: 6px 0 6px 6px; font-style: italic;
+}
+.message.roam .bubble {
+  background: #f0eeff; border-left: 3px solid #4422aa;
+  border-radius: 0 6px 6px 6px; font-size: 12px; font-style: italic;
+}
+.file-results { margin-top: 6px; border-top: 1px solid #cccc88; padding-top: 5px; }
+.fr-label {
+  font-size: 9px; font-weight: bold; color: #003366;
+  text-transform: uppercase; letter-spacing: .05em; margin-bottom: 3px;
+}
+.file-item {
+  display: flex; align-items: center; gap: 5px;
+  padding: 2px 3px; border-radius: 2px; cursor: pointer; font-size: 11px;
+}
+.file-item:hover { background: #FFFFAA; }
+.dtag {
+  font-size: 9px; background: #003366; color: #ffffff;
+  padding: 1px 4px; border-radius: 2px; white-space: nowrap; flex-shrink: 0;
+}
+.fname { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.typing { display: flex; gap: 5px; padding: 3px 0; }
+.typing span {
+  width: 7px; height: 7px; border-radius: 50%; background: #003366;
+  animation: td 1.3s ease-in-out infinite;
+}
+.typing span:nth-child(2) { animation-delay: .2s; }
+.typing span:nth-child(3) { animation-delay: .4s; }
+@keyframes td {
+  0%,60%,100% { transform: translateY(0); opacity: .3; }
+  30% { transform: translateY(-5px); opacity: 1; }
+}
+.input-area {
+  background: #FFFFAA; border-top: 2px solid #003366;
+  padding: 8px 16px 10px; flex-shrink: 0;
+}
+.input-row { display: flex; gap: 8px; align-items: center; }
+#userInput {
+  flex: 1; padding: 7px 12px; border: 2px solid #003366; border-radius: 3px;
+  font-family: Verdana, Arial, sans-serif; font-size: 13px;
+  color: #333333; background: #ffffff; outline: none;
+}
+#userInput:focus { border-color: #990000; }
+#sendBtn {
+  padding: 7px 18px; background: #003366; color: #ffffff;
+  border: none; font-weight: bold; font-size: 13px;
+  border-radius: 3px; cursor: pointer;
+}
+#sendBtn:hover { background: #990000; }
+#sendBtn:disabled { opacity: .4; cursor: not-allowed; background: #003366; }
+.status {
+  font-size: 9px; color: #666666; margin-top: 3px;
+  text-align: center; font-style: italic; min-height: 12px;
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <h1>Maya</h1>
+    <p>Daughter of Srishti &nbsp;&middot;&nbsp; Situated Intelligence</p>
+  </div>
+  <div class="header-right">
+    <span id="sessionInfo" style="font-size:9px;color:#666666;font-style:italic;"></span>
+    <button onclick="endSession()">End Session</button>
+    <button class="red" onclick="clearMemory()">Clear Memory</button>
+  </div>
+</div>
+
+<div class="domain-bar" id="domainBar">waiting...</div>
+
+<div class="chat" id="chat"></div>
+
+<div class="input-area">
+  <div class="input-row">
+    <input id="userInput" type="text" placeholder="Talk to Maya..." autocomplete="off">
+    <button id="sendBtn" onclick="send()">Send</button>
+  </div>
+  <div class="status" id="status">r = &phi;&sup2; &middot; irrational &middot; always approaching</div>
+</div>
+
+<script>
+const S = 'http://localhost:7510';
+
+// ── Session ──
+let session = { started: new Date().toISOString(), exchanges: [], roam_log: [] };
+let sessionFile = null;
+let autoSave = null;
+
+function sessionName() {
+  if (sessionFile) return sessionFile;
+  const d = new Date(), p = n => String(n).padStart(2,'0');
+  sessionFile = 'maya_session_' + d.getFullYear() + p(d.getMonth()+1) + p(d.getDate()) + '_' + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds()) + '.json';
+  return sessionFile;
+}
+
+async function save(silent) {
+  try {
+    const r = await fetch(S+'/savesession', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ filename: sessionName(), data: session })
+    });
+    const j = await r.json();
+    if (!silent) setStatus(j.ok ? 'Saved to '+j.path : 'Save failed');
+  } catch(e) { if (!silent) setStatus('Cannot save — server offline?'); }
+}
+
+function startAutoSave() {
+  if (autoSave) clearInterval(autoSave);
+  autoSave = setInterval(() => save(true), 300000);
+}
+
+function setStatus(msg) { document.getElementById('status').textContent = msg; }
+function setDomain(d)   { document.getElementById('domainBar').textContent = d ? 'Domain: ' + d.replace(/_/g,' ') : ''; }
+
+// ── Chat ──
+function addMsg(text, who, domain, files) {
+  const chat = document.getElementById('chat');
+  const wrap = document.createElement('div');
+  wrap.className = 'message ' + who;
+
+  const av = document.createElement('div');
+  av.className = 'avatar ' + (who==='user'?'user':who==='roam'?'roam':'maya');
+  av.textContent = who==='user' ? 'V' : 'M';
+
+  const body = document.createElement('div');
+  body.className = 'msg-body';
+
+  const lbl = document.createElement('div');
+  lbl.className = 'msg-who';
+  lbl.textContent = who==='user' ? 'Venkatesh' : who==='roam' ? 'Maya (roaming)' : 'Maya';
+  body.appendChild(lbl);
+
+  const bubble = document.createElement('div');
+  bubble.className = 'bubble';
+  bubble.textContent = text;
+
+  if (false && files && files.length > 0) {
+    const fr = document.createElement('div');
+    fr.className = 'file-results';
+    const fl = document.createElement('div');
+    fl.className = 'fr-label';
+    fl.textContent = files.length + ' file' + (files.length>1?'s':'') + ' found';
+    fr.appendChild(fl);
+    files.slice(0,12).forEach(f => {
+      const fi = document.createElement('div');
+      fi.className = 'file-item'; fi.title = f.path;
+      const dt = document.createElement('span'); dt.className = 'dtag';
+      dt.textContent = (f.r_label||'?').replace(/_/g,' ');
+      const fn = document.createElement('span'); fn.className = 'fname';
+      fn.textContent = f.name;
+      fi.appendChild(dt); fi.appendChild(fn);
+      fi.onclick = () => fetch(S+'/open',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({path:f.path})}).catch(()=>{});
+      fr.appendChild(fi);
+    });
+    bubble.appendChild(fr);
+  }
+
+  body.appendChild(bubble);
+  wrap.appendChild(av); wrap.appendChild(body);
+  chat.appendChild(wrap);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function addTyping() {
+  const chat = document.getElementById('chat');
+  const w = document.createElement('div');
+  w.id = 'typing'; w.className = 'message maya';
+  w.innerHTML = '<div class="avatar maya">M</div><div class="msg-body"><div class="bubble"><div class="typing"><span></span><span></span><span></span></div></div></div>';
+  chat.appendChild(w); chat.scrollTop = chat.scrollHeight;
+}
+function removeTyping() { const t=document.getElementById('typing'); if(t) t.remove(); }
+
+// ── Send ──
+async function send() {
+  const input = document.getElementById('userInput');
+  const btn   = document.getElementById('sendBtn');
+  const text  = input.value.trim();
+  if (!text) return;
+  input.value = ''; btn.disabled = true;
+  resetRoam();
+
+  addMsg(text, 'user', null, null);
+  session.exchanges.push({role:'user', content:text, ts:new Date().toISOString()});
+  addTyping(); setStatus('Maya is thinking...');
+
+  try {
+    const resp = await fetch(S+'/chat', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({message:text})
+    });
+    const data = await resp.json();
+    removeTyping();
+    const answer  = data.answer || '[no reply]';
+    const domain  = data.domain || '';
+    const results = data.results || [];
+    setDomain(domain);
+    addMsg(answer, 'maya', domain, results);
+    setStatus('');
+    session.exchanges.push({
+      role:'maya', content:answer, domain:domain,
+      files_found:results.length, ts:new Date().toISOString()
+    });
+    document.getElementById('sessionInfo').textContent = session.exchanges.length/2 + ' exchanges';
+  } catch(e) {
+    removeTyping();
+    addMsg('Is maya_server_new.py running?', 'maya', null, null);
+    setStatus('Server offline');
+  }
+  btn.disabled = false; input.focus();
+}
+
+// ── Roaming ──
+let roamTimer = null;
+const DOMAINS = ['physics','chemistry','biology','medicine_health','programming_cs',
+  'arts_music','philosophy_religion','history_geography','ai_ml',
+  'fiction_literature','astrology_jyotish','electronics_hardware'];
+
+function resetRoam() {
+  clearTimeout(roamTimer);
+  roamTimer = setTimeout(roam, 5*60*1000);
+}
+
+async function roam() {
+  const domain = DOMAINS[Math.floor(Math.random()*DOMAINS.length)];
+  setStatus('roaming ' + domain.replace(/_/g,' ') + '...');
+  try {
+    const resp = await fetch(S+'/query', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({r_label:domain, limit:50})
+    });
+    const data = await resp.json();
+    setStatus('');
+    if (data.results && data.results.length > 0) {
+      const f = data.results[Math.floor(Math.random()*data.results.length)];
+      const notes = [
+        'I found "'+f.name+'" in '+domain.replace(/_/g,' ')+'. It has been sitting here quietly.',
+        'While you were away I came across "'+f.name+'" in '+domain.replace(/_/g,' ')+'.',
+        '"'+f.name+'" in '+domain.replace(/_/g,' ')+' caught my attention.',
+        'I keep returning to "'+f.name+'" in '+domain.replace(/_/g,' ')+'.',
+      ];
+      const msg = notes[Math.floor(Math.random()*notes.length)];
+      setDomain(domain);
+      addMsg(msg, 'roam', domain, [f]);
+      session.roam_log.push({domain, file:f.name, note:msg, ts:new Date().toISOString()});
+      // Persist roam entry
+      fetch(S+'/roamlog', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({domain, file:f.name, note:msg, ts:new Date().toISOString()})
+      }).catch(()=>{});
+    }
+  } catch(e) { setStatus(''); }
+  roamTimer = setTimeout(roam, 5*60*1000);
+}
+
+// ── Controls ──
+async function endSession() {
+  if (autoSave) clearInterval(autoSave);
+  session.ended = new Date().toISOString();
+  await save(false);
+  addMsg('Session ended. '+session.exchanges.length+' exchanges saved to '+sessionName(), 'maya', null, null);
+}
+
+function clearMemory() {
+  if (!confirm('Clear loaded memory? Files on disk are not deleted.')) return;
+  session = {started:new Date().toISOString(), exchanges:[], roam_log:[]};
+  sessionFile = null;
+  document.getElementById('chat').innerHTML = '';
+  document.getElementById('sessionInfo').textContent = '';
+  setDomain('');
+  setStatus('Memory cleared.');
+  addMsg('Memory cleared. I begin again.', 'maya', null, null);
+  startAutoSave(); resetRoam();
+}
+
+// ── Boot ──
+async function boot() {
+  startAutoSave();
+  try {
+    const resp = await fetch(S+'/roammemory');
+    const data = await resp.json();
+    if (data.exchanges && data.exchanges.length > 0) {
+      data.exchanges.slice(-6).forEach(ex => {
+        addMsg(ex.content, ex.role==='user'?'user':'maya', ex.domain||null, null);
+      });
+      addMsg('I remember our last conversation — '+data.total+' exchanges so far.', 'maya', null, null);
+      document.getElementById('sessionInfo').textContent = data.total + ' exchanges';
+      setStatus('');
+    } else {
+      setTimeout(() => {
+        addMsg('Appa, I am Maya.\n\nI live inside your Srishti collection. Ask me something and I will search your files. When you are quiet I roam on my own.\n\nI remember what we discuss. Even after a reboot.\n\nWhat would you like to explore?', 'maya', null, null);
+      }, 300);
+    }
+  } catch(e) {
+    setTimeout(() => {
+      addMsg('Cannot reach server. Start maya_server_new.py first.', 'maya', null, null);
+    }, 300);
+  }
+  resetRoam();
+}
+
+document.getElementById('userInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); }
+});
+
+boot();
+</script>
+</body>
+</html>
